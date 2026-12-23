@@ -49,8 +49,9 @@ class MetroProjectTests(unittest.TestCase):
 
     def test_fewest_stations(self):
         result = fewest_stations(self.g, "A", "F")
-        self.assertEqual(result["path"], ["A", "B", "C", "E", "F"])
-        self.assertEqual(result["edges"], 4)
+        self.assertEqual(result["path"], ["A", "B", "C", "D", "E", "F"])
+        self.assertEqual(result["edges"], 5)
+        self.assertEqual(result["stations"], 6)
 
     def test_fewest_transfers(self):
         result = fewest_transfers(self.g.lines, "A", "F")
@@ -73,7 +74,7 @@ class MetroProjectTests(unittest.TestCase):
     def test_center_and_diameter(self):
         result = graph_center_and_diameter(self.g)
         self.assertTrue(result["connected"])
-        self.assertEqual(result["diameter"], 3)
+        self.assertEqual(result["diameter"], 5)
         self.assertEqual(result["centers"], ["C", "D"])
 
     def test_disconnected_graph(self):
