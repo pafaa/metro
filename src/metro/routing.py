@@ -1,108 +1,56 @@
-from collections import deque
 from .algorithms import bfs, reconstruct_path
-
+from .data_structures import Queue, LinearMap, CustomSet
 
 def fewest_stations(graph, origin, destination, blocked=None):
-    """Shortest route by number of track segments (BFS on station graph)."""
     parent, distance = bfs(graph.adj, origin, blocked)
-    if destination not in parent:
-        return None
-    return {
-        "path": reconstruct_path(parent, destination),
-        "edges": distance[destination],
-        "stations": distance[destination] + 1,
-    }
-
+    if not parent.contains(destination): return None
+    return {"path": reconstruct_path(parent, destination), "edges": distance.get(destination), "stations": distance.get(destination) + 1}
 
 def _station_to_lines(lines):
-    result = {}
-    for line_name, stations in lines.items():
+    station_lines = LinearMap()
+    for line_name, stations in lines:
         for station in stations:
-            result.setdefault(station, []).append(line_name)
-    return result
-
+            current = station_lines.get(station)
+            if current is None: current = []; station_lines.set(station, current)
+            if line_name not in current: current.append(line_name)
+    return station_lines
 
 def fewest_transfers(lines, origin, destination, blocked=None):
-    """Find a route minimizing line changes, then expand it to station names.
-
-    BFS is run on a graph whose vertices are line names. Two lines are adjacent
-    if they share at least one station. If several interchange stations are
-    shared, the first common station in the current line's order is selected.
-    """
-    blocked = set(blocked or ())
-    usable = {
-        name: [s for s in stations if s not in blocked]
-        for name, stations in lines.items()
-    }
+    blocked_set = CustomSet(blocked or [])
+    usable = [(name, [s for s in stations if s not in blocked_set]) for name, stations in lines]
     station_lines = _station_to_lines(usable)
-
-    if origin in blocked or destination in blocked:
-        return None
-    if origin not in station_lines or destination not in station_lines:
-        return None
-
-    line_graph = {name: set() for name in usable}
-    interchange = {}
-    names = list(usable)
-
-    for i, first in enumerate(names):
-        for second in names[i + 1:]:
-            common = set(usable[first]) & set(usable[second])
-            if common:
-                line_graph[first].add(second)
-                line_graph[second].add(first)
-                # Preserve the order in the first line for deterministic output.
-                chosen = next(s for s in usable[first] if s in common)
-                interchange[(first, second)] = chosen
-                interchange[(second, first)] = chosen
-
-    starts = station_lines[origin]
-    targets = set(station_lines[destination])
-    queue = deque(starts)
-    parent = {line: None for line in starts}
-
+    starts, targets = station_lines.get(origin, []), CustomSet(station_lines.get(destination, []))
+    if origin in blocked_set or destination in blocked_set or not starts or targets.is_empty(): return None
+    line_graph = []
+    for name, stations in usable:
+        adjacent = []
+        for other_name, other_stations in usable:
+            if name == other_name: continue
+            common = next((s for s in stations if s in other_stations), None)
+            if common is not None: adjacent.append((other_name, common))
+        line_graph.append((name, adjacent))
+    parent, transfer_at, queue = LinearMap(), LinearMap(), Queue()
+    for line in starts:
+        if not parent.contains(line): parent.set(line, None); queue.enqueue(line)
     target_line = None
-    while queue:
-        current = queue.popleft()
-        if current in targets:
-            target_line = current
-            break
-        for neighbor in sorted(line_graph[current]):
-            if neighbor not in parent:
-                parent[neighbor] = current
-                queue.append(neighbor)
-
-    if target_line is None:
-        return None
-
-    line_path = []
-    current = target_line
-    while current is not None:
-        line_path.append(current)
-        current = parent[current]
+    while not queue.is_empty():
+        current = queue.dequeue()
+        if current in targets: target_line = current; break
+        neighbors = []
+        for name, adjacent in line_graph:
+            if name == current: neighbors = adjacent; break
+        for neighbor, interchange in neighbors:
+            if not parent.contains(neighbor):
+                parent.set(neighbor, current); transfer_at.set(neighbor, interchange); queue.enqueue(neighbor)
+    if target_line is None: return None
+    line_path, current = [], target_line
+    while current is not None: line_path.append(current); current = parent.get(current)
     line_path.reverse()
-
-    transfers = [
-        interchange[(line_path[i], line_path[i + 1])]
-        for i in range(len(line_path) - 1)
-    ]
-
-    checkpoints = [origin] + transfers + [destination]
-    full_route = []
-
+    transfers = [transfer_at.get(line_path[i]) for i in range(1, len(line_path))]
+    checkpoints, full_route = [origin] + transfers + [destination], []
     for i, line_name in enumerate(line_path):
-        stations = usable[line_name]
-        a = stations.index(checkpoints[i])
-        b = stations.index(checkpoints[i + 1])
-        if a <= b:
-            segment = stations[a:b + 1]
-        else:
-            segment = stations[b:a + 1][::-1]
+        stations = next(values for name, values in usable if name == line_name)
+        a, b = stations.index(checkpoints[i]), stations.index(checkpoints[i + 1])
+        segment = stations[a:b + 1] if a <= b else stations[b:a + 1][::-1]
         full_route.extend(segment if not full_route else segment[1:])
-
-    return {
-        "lines": line_path,
-        "transfers": transfers,
-        "path": full_route,
-        "transfer_count": len(transfers),
-    }
+    return {"lines": line_path, "transfers": transfers, "path": full_route, "transfer_count": len(transfers)}
