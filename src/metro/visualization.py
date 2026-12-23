@@ -25,7 +25,7 @@ def export_route_svg(graph, route, output_file="route.svg"):
             edge = next((x for x in edge_colors if x[0] == frozenset((a, b))), None)
             if edge is None: edge_colors.append([frozenset((a, b)), color])
     route_edges = [frozenset((a, b)) for a, b in zip(route, route[1:])]
-    route_stations = set(route)
+    route_stations = list(route)
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
              '<rect width="100%" height="100%" fill="#fff"/>',
              '<text x="28" y="42" font-size="25" font-family="sans-serif">Metro network — schematic map</text>']
