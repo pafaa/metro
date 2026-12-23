@@ -1,64 +1,92 @@
-# MetroProject — Metro route planner
+# پروژه مسیریاب مترو با پیمایش گراف
 
-A Python implementation of an unweighted metro network using an adjacency list.
-It includes BFS, DFS, DFS backtracking, cycle detection, graph center/diameter,
-fewest-transfer routing, CSV loading, SVG route visualization, and unit tests.
+این پروژه یک شبکه مترو را به‌صورت گراف بدون‌جهت و بدون‌وزن مدل می‌کند. رأس‌ها ایستگاه‌ها و یال‌ها اتصال مستقیم بین ایستگاه‌های متوالی هستند.
 
-## Project structure
+## قابلیت‌ها
 
-- `data/stations.csv`: station names (`station` column)
-- `data/lines.csv`: ordered stations per line (`line,order,station`)
-- `src/metro/graph.py`: graph data structure
-- `src/metro/algorithms.py`: BFS, DFS, simple-path backtracking, cycle detection
-- `src/metro/routing.py`: shortest route and fewest-transfer route
-- `src/metro/analysis.py`: station closure, graph center and diameter
-- `src/metro/visualization.py`: SVG route map
-- `main.py`: command-line interface
-- `tests/`: unit tests
+- ساخت گراف با **Adjacency List** از فایل‌های CSV
+- پیاده‌سازی مستقل BFS و DFS (بدون استفاده از پیاده‌سازی آماده کتابخانه‌ای)
+- یافتن مسیر با کمترین تعداد حرکت با BFS
+- یافتن مسیر با کمترین تعداد تعویض خط با BFS روی گراف خطوط
+- DFS و Backtracking برای شمارش مسیرهای ساده تا حداکثر طول مشخص
+- تشخیص چرخه در گراف بدون‌جهت
+- محاسبه مرکز، شعاع و قطر شبکه با اجرای BFS از همه ایستگاه‌ها
+- بررسی دسترسی شبکه پس از بسته‌شدن موقت یک ایستگاه
+- خروجی فارسی مسیر، خطوط و راهنمای تعویض
+- خروجی نقشه شماتیک SVG
 
-## Requirements
+## ساختار پروژه
 
-Python 3.10 or newer. The project uses only the Python standard library.
-
-## Run
-
-From the project root:
-
-### Linux / macOS
-
-```bash
-export PYTHONPATH=src
-python main.py --from "Tajrish" --to "Azadi Sq." --mode fewest-transfers
+```text
+metro/
+├── data/
+│   ├── stations.csv
+│   └── lines.csv
+├── docs/
+│   ├── project_description.md
+│   └── report.md
+├── src/metro/
+│   ├── algorithms.py
+│   ├── analysis.py
+│   ├── data_loader.py
+│   ├── graph.py
+│   ├── presentation.py
+│   ├── routing.py
+│   └── visualization.py
+├── tests/
+│   └── test_project.py
+├── .gitignore
+└── main.py
 ```
 
-### Windows PowerShell
+## پیش‌نیازها
+
+Python 3.10 یا جدیدتر. کد اصلی فقط از کتابخانه استاندارد پایتون استفاده می‌کند.
+
+## اجرا در Linux / macOS
+
+از ریشه پروژه:
+
+```bash
+PYTHONPATH=src python main.py --from "Tajrish" --to "Azadi Sq."
+```
+
+حالت پیش‌فرض کمترین تعویض خط است. برای کمترین تعداد ایستگاه:
+
+```bash
+PYTHONPATH=src python main.py --from "Tajrish" --to "Azadi Sq." --mode fewest-stations
+```
+
+در Windows PowerShell:
 
 ```powershell
 $env:PYTHONPATH = "src"
-python main.py --from "Tajrish" --to "Azadi Sq." --mode fewest-transfers
+python main.py --from "Tajrish" --to "Azadi Sq."
 ```
 
-Other commands:
+## سایر فرمان‌ها
 
 ```bash
-python main.py --from "Tajrish" --to "Azadi Sq." --mode fewest-stations
-python main.py --center
-python main.py --cycles
-python main.py --from "Tajrish" --to "Azadi Sq." --max-edges 12
-python main.py --from "Tajrish" --close "Imam Khomeini"
-python main.py --from "Tajrish" --to "Azadi Sq." --mode fewest-transfers --map
+# مرکز و قطر شبکه
+PYTHONPATH=src python main.py --center
+
+# تشخیص چرخه‌ها
+PYTHONPATH=src python main.py --cycles
+
+# اجرای DFS از یک ایستگاه
+PYTHONPATH=src python main.py --dfs "Tajrish"
+
+# مسیرهای ساده با حداکثر ۱۲ یال
+PYTHONPATH=src python main.py --from "Tajrish" --to "Azadi Sq." --max-edges 12
+
+# بررسی شبکه پس از بسته‌شدن یک ایستگاه
+PYTHONPATH=src python main.py --from "Tajrish" --close "Imam Khomeini"
+
+# ذخیره نقشه مسیر
+PYTHONPATH=src python main.py --from "Tajrish" --to "Azadi Sq." --map
 ```
 
-If using Linux, set `PYTHONPATH=src` for each terminal session, or install the
-package in editable mode after adding packaging metadata.
-
-## Run tests
-
-```bash
-PYTHONPATH=src python -m unittest discover -s tests -v
-```
-
-## CSV format
+## قالب داده‌ها
 
 `stations.csv`:
 
@@ -76,30 +104,32 @@ Line 1,1,Tajrish
 Line 1,2,Imam Khomeini
 ```
 
-The order column defines the physical sequence of stations on a line. Consecutive
-stations are connected by an undirected edge.
+ستون `order` ترتیب ایستگاه‌ها را روی هر خط مشخص می‌کند. ایستگاه‌های متوالی به هم متصل می‌شوند.
 
-## Important notes
+## اجرای تست‌ها
 
-- The included CSV files are a small illustrative sample, not an official or
-  complete Tehran Metro dataset. Replace them with the dataset supplied by
-  your instructor or a verified dataset.
-- BFS minimizes the number of edges in an unweighted graph.
-- Fewest-transfers routing minimizes line changes; it may not minimize the
-  number of stations traveled.
-- `--max-edges L` interprets L as the maximum number of track segments. A path
-  of L edges contains at most L+1 stations. If your instructor defines L as
-  number of stations, change the stopping condition in
-  `all_simple_paths_limited`.
-- Cycle detection runs on the undirected station graph. A cycle means a closed
-  route through distinct stations, not simply a line's name or shape.
-- The SVG map uses a schematic circular layout. It is not a geographically
-  accurate map.
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
 
-## Complexity
+## نکات مهم
 
-For V stations and E connections:
-- BFS: O(V + E)
-- DFS reachability: O(V + E)
-- One BFS from every station for graph center: O(V(V + E))
-- Enumerating all simple paths can take exponential time in the worst case.
+- فایل‌های CSV فعلی صرفاً داده نمونه و آموزشی هستند و نقشه کامل و رسمی متروی تهران نیستند.
+- کمترین تعداد تعویض خط با کمترین تعداد ایستگاه یکسان نیست؛ پروژه هر دو حالت را جداگانه ارائه می‌کند.
+- در حالت `fewest-transfers`، هدف اصلی کمینه‌کردن تعداد تعویض خطوط است.
+- در حالت `fewest-stations`، BFS تعداد یال‌ها/حرکت‌ها را کمینه می‌کند.
+- نقشه SVG شماتیک است و موقعیت جغرافیایی واقعی ایستگاه‌ها را نشان نمی‌دهد.
+
+## تحلیل پیچیدگی
+
+با فرض V ایستگاه و E اتصال:
+
+| الگوریتم | پیچیدگی زمانی |
+|---|---|
+| BFS | O(V + E) |
+| DFS | O(V + E) |
+| محاسبه مرکز و قطر با BFS از تمام رأس‌ها | O(V(V + E)) |
+| شمارش همه مسیرهای ساده | در بدترین حالت نمایی |
+| کمینه‌کردن تعویض خط با BFS روی گراف خطوط | O(L + I) برای L خط و I ارتباط بین خطوط |
+
+جزئیات طراحی و آزمایش‌ها در [گزارش پروژه](docs/report.md) آمده است.

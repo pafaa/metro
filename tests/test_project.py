@@ -1,9 +1,13 @@
 import unittest
 
 from metro.graph import MetroGraph
-from metro.algorithms import bfs, reconstruct_path, all_simple_paths_limited, find_cycles_undirected
-from metro.routing import fewest_transfers
-from metro.analysis import graph_center_and_diameter
+from metro.algorithms import (
+    bfs, reconstruct_path, dfs_reachable, all_simple_paths_limited,
+    find_cycles_undirected,
+)
+from metro.routing import fewest_stations, fewest_transfers
+from metro.analysis import graph_center_and_diameter, network_after_closure
+from metro.presentation import station_name_fa, line_name_fa
 
 
 class MetroProjectTests(unittest.TestCase):
@@ -20,25 +24,76 @@ class MetroProjectTests(unittest.TestCase):
         self.assertEqual(reconstruct_path(parent, "E"), ["A", "B", "C", "D", "E"])
         self.assertEqual(distance["E"], 4)
 
+    def test_bfs_unknown_station(self):
+        parent, distance = bfs(self.g.adj, "missing")
+        self.assertEqual(parent, {})
+        self.assertEqual(distance, {})
+
+    def test_bfs_blocked_station(self):
+        parent, distance = bfs(self.g.adj, "A", blocked={"C"})
+        self.assertNotIn("E", distance)
+        self.assertNotIn("C", parent)
+
+    def test_dfs_reachable(self):
+        self.assertEqual(dfs_reachable(self.g.adj, "A"), set("ABCDEF"))
+
     def test_limited_simple_paths(self):
         paths = all_simple_paths_limited(self.g.adj, "A", "E", 4)
         self.assertTrue(paths)
         self.assertTrue(all(len(p) - 1 <= 4 for p in paths))
         self.assertTrue(all(len(p) == len(set(p)) for p in paths))
 
+    def test_limited_paths_respects_bound(self):
+        self.assertEqual(all_simple_paths_limited(self.g.adj, "A", "F", 3), [])
+        self.assertTrue(all_simple_paths_limited(self.g.adj, "A", "F", 5))
+
+    def test_fewest_stations(self):
+        result = fewest_stations(self.g, "A", "F")
+        self.assertEqual(result["path"], ["A", "B", "C", "D", "E", "F"])
+        self.assertEqual(result["edges"], 5)
+        self.assertEqual(result["stations"], 6)
+
     def test_fewest_transfers(self):
         result = fewest_transfers(self.g.lines, "A", "F")
         self.assertEqual(result["transfer_count"], 2)
         self.assertEqual(result["transfers"], ["C", "E"])
+        self.assertEqual(result["path"], ["A", "B", "C", "D", "E", "F"])
+
+    def test_same_line_needs_no_transfer(self):
+        result = fewest_transfers(self.g.lines, "A", "B")
+        self.assertEqual(result["transfer_count"], 0)
+        self.assertEqual(result["path"], ["A", "B"])
+
+    def test_unknown_station_has_no_route(self):
+        self.assertIsNone(fewest_transfers(self.g.lines, "A", "missing"))
 
     def test_cycle_detection(self):
         cyclic = {"A": ["B", "C"], "B": ["A", "C"], "C": ["A", "B"]}
         self.assertTrue(find_cycles_undirected(cyclic))
 
-    def test_center(self):
+    def test_center_and_diameter(self):
         result = graph_center_and_diameter(self.g)
         self.assertTrue(result["connected"])
         self.assertEqual(result["diameter"], 5)
+        self.assertEqual(result["centers"], ["C", "D"])
+
+    def test_disconnected_graph(self):
+        graph = MetroGraph()
+        graph.add_station("A")
+        graph.add_station("B")
+        result = graph_center_and_diameter(graph)
+        self.assertFalse(result["connected"])
+        self.assertIsNone(result["diameter"])
+
+    def test_network_after_closure(self):
+        result = network_after_closure(self.g, "A", "C")
+        self.assertEqual(result["reachable"], {"A", "B"})
+        self.assertEqual(result["unreachable"], {"D", "E", "F"})
+
+    def test_persian_labels(self):
+        self.assertEqual(station_name_fa("Tajrish"), "تجریش")
+        self.assertEqual(line_name_fa("Line 1"), "خط ۱")
+        self.assertEqual(station_name_fa("Unknown"), "Unknown")
 
 
 if __name__ == "__main__":
