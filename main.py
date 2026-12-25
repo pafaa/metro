@@ -1,96 +1,244 @@
+"""Command-line entry point for the metro route planner."""
+
 import argparse
 import sys
 from pathlib import Path
 
-from metro.data_loader import load_metro
 from metro.algorithms import all_simple_paths_limited, dfs_reachable
-from metro.routing import fewest_stations, fewest_transfers
-from metro.analysis import graph_center_and_diameter, network_after_closure, cycles_report
-from metro.visualization import export_route_svg
+from metro.analysis import (
+    cycles_report,
+    graph_center_and_diameter,
+    network_after_closure,
+)
+from metro.data_loader import load_metro
 from metro.presentation import (
-    station_name_fa,
     line_name_fa,
-    print_route_fa,
     print_center_fa,
     print_cycles_fa,
+    print_route_fa,
+    station_name_fa,
 )
+from metro.routing import fewest_stations, fewest_transfers
+from metro.visualization import export_route_svg
 
 
-def main():
-    # Keep Persian output readable on terminals whose default encoding is not UTF-8.
-    if hasattr(sys.stdout, "reconfigure"):
-        try:
-            sys.stdout.reconfigure(encoding="utf-8")
-        except (OSError, ValueError):
-            pass
+def _configure_terminal_encoding():
+    """Configure UTF-8 output when the terminal supports reconfiguration."""
+    if not hasattr(sys.stdout, "reconfigure"):
+        return
 
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except (OSError, ValueError):
+        pass
+
+
+def _create_argument_parser():
+    """Create and return the command-line argument parser."""
     parser = argparse.ArgumentParser(
         prog="router",
         description="Persian-friendly metro route planner",
     )
-    parser.add_argument("--data", default="data", help="directory containing CSV files")
-    parser.add_argument("--from", dest="origin", help="origin station (CSV name)")
-    parser.add_argument("--to", dest="destination", help="destination station (CSV name)")
+
+    parser.add_argument(
+        "--data",
+        default="data",
+        help="directory containing CSV files",
+    )
+    parser.add_argument(
+        "--from",
+        dest="origin",
+        help="origin station (CSV name)",
+    )
+    parser.add_argument(
+        "--to",
+        dest="destination",
+        help="destination station (CSV name)",
+    )
     parser.add_argument(
         "--mode",
         choices=["fewest-stations", "fewest-transfers"],
         default="fewest-transfers",
-        help="optimize for fewest line changes (default) or fewest stations",
+        help=(
+            "optimize for fewest line changes (default) "
+            "or fewest stations"
+        ),
     )
-    parser.add_argument("--max-edges", type=int, help="enumerate simple paths up to this many edges")
-    parser.add_argument("--close", dest="blocked", help="temporarily close this station")
-    parser.add_argument("--center", action="store_true", help="calculate graph center and diameter")
-    parser.add_argument("--cycles", action="store_true", help="detect cycles in the station graph")
-    parser.add_argument("--dfs", metavar="STATION", help="show stations reachable by DFS from a station")
-    parser.add_argument("--map", action="store_true", help="export route as route.svg")
-    args = parser.parse_args()
+    parser.add_argument(
+        "--max-edges",
+        type=int,
+        help="enumerate simple paths up to this many edges",
+    )
+    parser.add_argument(
+        "--close",
+        dest="blocked",
+        help="temporarily close this station",
+    )
+    parser.add_argument(
+        "--center",
+        action="store_true",
+        help="calculate graph center and diameter",
+    )
+    parser.add_argument(
+        "--cycles",
+        action="store_true",
+        help="detect cycles in the station graph",
+    )
+    parser.add_argument(
+        "--dfs",
+        metavar="STATION",
+        help="show stations reachable by DFS from a station",
+    )
+    parser.add_argument(
+        "--map",
+        action="store_true",
+        help="export route as route.svg",
+    )
 
-    graph = load_metro(Path(args.data))
+    return parser
 
-    if args.center:
-        print_center_fa(graph_center_and_diameter(graph), station_name_fa)
+
+def _handle_center_request(graph):
+    """Calculate and display the graph center and diameter."""
+    result = graph_center_and_diameter(graph)
+    print_center_fa(result, station_name_fa)
+
+
+def _handle_cycles_request(graph):
+    """Detect and display cycles in the metro network."""
+    cycles = cycles_report(graph)
+    print_cycles_fa(cycles, station_name_fa)
+
+
+def _handle_dfs_request(parser, graph, starting_station):
+    """Validate a station and display its DFS-reachable stations."""
+    if not graph.has_station(starting_station):
+        parser.error(f"unknown station: {starting_station}")
+
+    reached_stations = dfs_reachable(graph.adj, starting_station)
+
+    print("ایستگاه‌های قابل دسترسی با پیمایش DFS:")
+
+    for station in sorted(reached_stations):
+        print("  •", station_name_fa(station))
+
+    print(
+        f"\nتعداد ایستگاه‌های قابل دسترسی: "
+        f"{len(reached_stations)}"
+    )
+
+
+def _handle_closure_request(graph, origin, blocked_station):
+    """Display network reachability after one station is closed."""
+    report = network_after_closure(graph, origin, blocked_station)
+
+    print("نتیجه بررسی بسته‌شدن ایستگاه:")
+    print("ایستگاه بسته‌شده:", station_name_fa(blocked_station))
+
+    reachable_stations = sorted(report["reachable"])
+    unreachable_stations = sorted(report["unreachable"])
+
+    translated_reachable = [
+        station_name_fa(station) for station in reachable_stations
+    ]
+    translated_unreachable = [
+        station_name_fa(station) for station in unreachable_stations
+    ]
+
+    print("قابل دسترسی:", "، ".join(translated_reachable))
+    print(
+        "غیرقابل دسترسی:",
+        "، ".join(translated_unreachable) or "هیچ‌کدام",
+    )
+
+
+def _handle_limited_paths_request(
+    graph,
+    origin,
+    destination,
+    maximum_edges,
+):
+    """Find and display simple paths within the requested edge limit."""
+    paths = all_simple_paths_limited(
+        graph.adj,
+        origin,
+        destination,
+        maximum_edges,
+    )
+
+    print(
+        f"تعداد مسیرهای ساده با حداکثر "
+        f"{maximum_edges} یال: {len(paths)}"
+    )
+
+    for index, path in enumerate(paths, 1):
+        translated_path = [
+            station_name_fa(station) for station in path
+        ]
+        print(f"{index}. " + " ← ".join(translated_path))
+
+
+def _find_route(graph, origin, destination, mode):
+    """Choose the requested route algorithm."""
+    if mode == "fewest-stations":
+        return fewest_stations(graph, origin, destination)
+
+    return fewest_transfers(graph.lines, origin, destination)
+
+
+def main():
+    """Parse command-line options and run the requested operation."""
+    _configure_terminal_encoding()
+
+    parser = _create_argument_parser()
+    arguments = parser.parse_args()
+    graph = load_metro(Path(arguments.data))
+
+    if arguments.center:
+        _handle_center_request(graph)
         return
 
-    if args.cycles:
-        print_cycles_fa(cycles_report(graph), station_name_fa)
+    if arguments.cycles:
+        _handle_cycles_request(graph)
         return
 
-    if args.dfs:
-        if not graph.has_station(args.dfs):
-            parser.error(f"unknown station: {args.dfs}")
-        reached = dfs_reachable(graph.adj, args.dfs)
-        print("ایستگاه‌های قابل دسترسی با پیمایش DFS:")
-        for station in sorted(reached):
-            print("  •", station_name_fa(station))
-        print(f"\nتعداد ایستگاه‌های قابل دسترسی: {len(reached)}")
+    if arguments.dfs:
+        _handle_dfs_request(parser, graph, arguments.dfs)
         return
 
-    if args.blocked and args.origin:
-        report = network_after_closure(graph, args.origin, args.blocked)
-        print("نتیجه بررسی بسته‌شدن ایستگاه:")
-        print("ایستگاه بسته‌شده:", station_name_fa(args.blocked))
-        print("قابل دسترسی:", "، ".join(station_name_fa(s) for s in sorted(report["reachable"])))
-        print("غیرقابل دسترسی:", "، ".join(station_name_fa(s) for s in sorted(report["unreachable"])) or "هیچ‌کدام")
-        return
-
-    if args.origin and args.destination and args.max_edges is not None:
-        paths = all_simple_paths_limited(
-            graph.adj, args.origin, args.destination, args.max_edges
+    if arguments.blocked and arguments.origin:
+        _handle_closure_request(
+            graph,
+            arguments.origin,
+            arguments.blocked,
         )
-        print(f"تعداد مسیرهای ساده با حداکثر {args.max_edges} یال: {len(paths)}")
-        for index, path in enumerate(paths, 1):
-            print(f"{index}. " + " ← ".join(station_name_fa(s) for s in path))
         return
 
-    if not args.origin or not args.destination:
-        parser.error("provide --from and --to, or use --center / --cycles / --dfs")
+    if (
+        arguments.origin
+        and arguments.destination
+        and arguments.max_edges is not None
+    ):
+        _handle_limited_paths_request(
+            graph,
+            arguments.origin,
+            arguments.destination,
+            arguments.max_edges,
+        )
+        return
 
-    if args.mode == "fewest-stations":
-        result = fewest_stations(graph, args.origin, args.destination)
-        mode_label = "fewest-stations"
-    else:
-        result = fewest_transfers(graph.lines, args.origin, args.destination)
-        mode_label = "fewest-transfers"
+    if not arguments.origin or not arguments.destination:
+        parser.error(
+            "provide --from and --to, or use "
+            "--center / --cycles / --dfs"
+        )
+
+    result = _find_route(
+        graph,
+        arguments.origin,
+        arguments.destination,
+        arguments.mode,
+    )
 
     if result is None:
         print("مسیر معتبری بین مبدأ و مقصد پیدا نشد.")
@@ -98,15 +246,19 @@ def main():
 
     print_route_fa(
         result,
-        mode=mode_label,
-        origin=args.origin,
-        destination=args.destination,
+        mode=arguments.mode,
+        origin=arguments.origin,
+        destination=arguments.destination,
         station_name=station_name_fa,
         line_name=line_name_fa,
     )
 
-    if args.map:
-        filename = export_route_svg(graph, result["path"], "route.svg")
+    if arguments.map:
+        filename = export_route_svg(
+            graph,
+            result["path"],
+            "route.svg",
+        )
         print("\nنقشه شماتیک مسیر ذخیره شد:", filename)
 
 
