@@ -1,10 +1,11 @@
 """Undirected metro graph built from the project's manual data structures.
 
-The graph uses LinkedList for stations and adjacency lists, and LinearMap
-for station-to-neighbor lookup. No Python dict or hash table stores the graph.
+The graph uses LinkedList for stations and adjacency lists, LinearMap for
+station-to-neighbor lookup, and CustomSet for filtering. No hash table stores
+the graph.
 """
 
-from .data_structures import LinkedList, LinearMap
+from .data_structures import LinkedList, LinearMap, CustomSet
 
 
 class AdjacencyList:
@@ -18,7 +19,6 @@ class AdjacencyList:
         """Add a station once. Return True if it was newly added."""
         if station in self:
             return False
-
         self.stations.append(station)
         self.neighbors.set(station, LinkedList())
         return True
@@ -27,13 +27,11 @@ class AdjacencyList:
         """Add an undirected connection; ignore duplicate connections."""
         self.add_station(first)
         self.add_station(second)
-
         first_neighbors = self.neighbors.get(first)
         second_neighbors = self.neighbors.get(second)
 
         if not first_neighbors.contains(second):
             first_neighbors.append(second)
-
         if not second_neighbors.contains(first):
             second_neighbors.append(first)
 
@@ -88,18 +86,14 @@ class MetroGraph:
         """Connect two stations in both directions."""
         first = self._clean_station(first)
         second = self._clean_station(second)
-
         if not first or not second:
             raise ValueError("both station names must be non-empty")
-
         self.adj.add_edge(first, second)
 
     def neighbors(self, station):
-        """Return the neighbors of a station without changing the graph."""
+        """Return a station's neighbors, or an empty list if unknown."""
         result = self.adj.get(station)
-        if result is None:
-            return LinkedList()
-        return result
+        return result if result is not None else LinkedList()
 
     @property
     def stations(self):
@@ -125,7 +119,6 @@ class MetroGraph:
         for line_name, station_sequence in source:
             if not isinstance(line_name, str):
                 raise TypeError("line names must be strings")
-
             clean_line_name = line_name.strip()
             if not clean_line_name:
                 raise ValueError("line names must be non-empty")
@@ -142,17 +135,33 @@ class MetroGraph:
 
                 ordered_stations.append(station)
                 self.add_station(station)
-
                 if previous_station is not None:
                     self.add_edge(previous_station, station)
-
                 previous_station = station
 
             self.lines.append((clean_line_name, ordered_stations))
 
     def line_items(self):
-        """Return line names with ordered station names as Python lists."""
+        """Return line names with their ordered station names as Python lists."""
         result = []
         for line_name, station_sequence in self.lines:
             result.append((line_name, station_sequence.to_list()))
+        return result
+
+    def copy_without(self, blocked):
+        """Return a new AdjacencyList with blocked stations and edges removed."""
+        blocked_set = CustomSet(blocked)
+        result = AdjacencyList()
+
+        for station in self.adj:
+            if station not in blocked_set:
+                result.add_station(station)
+
+        for station, adjacent_stations in self.adj.items():
+            if station in blocked_set:
+                continue
+            for neighbor in adjacent_stations:
+                if neighbor not in blocked_set:
+                    result.add_edge(station, neighbor)
+
         return result
