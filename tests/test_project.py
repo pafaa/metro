@@ -1,5 +1,6 @@
 import unittest
 
+from metro.data_structures import Stack
 from metro.graph import MetroGraph
 from metro.algorithms import (
     bfs, reconstruct_path, dfs_reachable, all_simple_paths_limited,
@@ -8,6 +9,44 @@ from metro.algorithms import (
 from metro.routing import fewest_stations, fewest_transfers
 from metro.analysis import graph_center_and_diameter, network_after_closure
 from metro.presentation import station_name_fa, line_name_fa
+
+
+class StackTests(unittest.TestCase):
+    def test_stack_is_lifo(self):
+        stack = Stack()
+        stack.push("A")
+        stack.push("B")
+        stack.push("C")
+        self.assertEqual(stack.pop(), "C")
+        self.assertEqual(stack.pop(), "B")
+        self.assertEqual(stack.pop(), "A")
+        self.assertTrue(stack.is_empty())
+
+    def test_stack_size_and_peek(self):
+        stack = Stack()
+        stack.push(10)
+        stack.push(20)
+        self.assertEqual(len(stack), 2)
+        self.assertEqual(stack.peek(), 20)
+        self.assertEqual(len(stack), 2)
+        self.assertEqual(stack.pop(), 20)
+        self.assertEqual(len(stack), 1)
+
+    def test_stack_supports_duplicate_values(self):
+        stack = Stack()
+        stack.push("same")
+        stack.push("same")
+        self.assertEqual(stack.pop(), "same")
+        self.assertEqual(stack.pop(), "same")
+        self.assertTrue(stack.is_empty())
+
+    def test_pop_empty_stack_raises(self):
+        with self.assertRaises(IndexError):
+            Stack().pop()
+
+    def test_peek_empty_stack_raises(self):
+        with self.assertRaises(IndexError):
+            Stack().peek()
 
 
 class MetroProjectTests(unittest.TestCase):
