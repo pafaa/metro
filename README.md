@@ -8,7 +8,7 @@ The project's core data structures are implemented in source code. It intentiona
 |---|---|---|
 | Linked List | src/metro/data_structures/linked_list.py | Graph stations and adjacency lists |
 | Queue | Circular array in queue.py | BFS |
-| Stack | Linked-list-backed stack.py | Iterative DFS |
+| Stack | Standalone linked nodes in stack.py (top pointer) | Iterative DFS; O(1) push, pop and peek |
 | Linear Map | Sequential key/value pairs in linear_map.py | Parent/distance and station/line associations; no hashing |
 | Custom Set | Dynamic array in custom_set.py | Visited and blocked stations |
 | Graph | Adjacency list backed by linked lists | Metro network |
