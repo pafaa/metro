@@ -1,26 +1,93 @@
+"""A key/value collection that uses sequential search instead of hashing."""
+
+
 class LinearMap:
-    """Sequential key/value collection. No hashing; lookup is O(n)."""
-    def __init__(self): self.entries = []
+    """Store key/value pairs in a list with O(n) lookup."""
+
+    def __init__(self):
+        self.entries = []
+
     def set(self, key, value):
-        for i, (old, _) in enumerate(self.entries):
-            if old == key: self.entries[i] = (key, value); return
+        """Update an existing key or append a new key/value pair."""
+        for index, (existing_key, _) in enumerate(self.entries):
+            if existing_key == key:
+                self.entries[index] = (key, value)
+                return
+
         self.entries.append((key, value))
+
     def get(self, key, default=None):
-        for old, value in self.entries:
-            if old == key: return value
+        """Return the value for key, or default when key is absent."""
+        for existing_key, value in self.entries:
+            if existing_key == key:
+                return value
+
         return default
-    def contains(self, key): return any(old == key for old, _ in self.entries)
-    def keys(self): return [key for key, _ in self.entries]
-    def values(self): return [value for _, value in self.entries]
-    def items(self): return list(self.entries)
-    def __iter__(self): return iter(self.keys())
-    def __contains__(self, key): return self.contains(key)
+
+    def contains(self, key):
+        """Check whether the map contains a key."""
+        for existing_key, _ in self.entries:
+            if existing_key == key:
+                return True
+
+        return False
+
+    def keys(self):
+        """Return all keys in insertion order."""
+        result = []
+
+        for key, _ in self.entries:
+            result.append(key)
+
+        return result
+
+    def values(self):
+        """Return all values in insertion order."""
+        result = []
+
+        for _, value in self.entries:
+            result.append(value)
+
+        return result
+
+    def items(self):
+        """Return all key/value pairs in insertion order."""
+        return list(self.entries)
+
+    def __iter__(self):
+        return iter(self.keys())
+
+    def __contains__(self, key):
+        return self.contains(key)
+
     def __getitem__(self, key):
-        marker = object(); value = self.get(key, marker)
-        if value is marker: raise KeyError(key)
+        missing_value = object()
+        value = self.get(key, missing_value)
+
+        if value is missing_value:
+            raise KeyError(key)
+
         return value
-    def __setitem__(self, key, value): self.set(key, value)
-    def __len__(self): return len(self.entries)
+
+    def __setitem__(self, key, value):
+        self.set(key, value)
+
+    def __len__(self):
+        return len(self.entries)
+
     def __eq__(self, other):
-        try: return len(self) == len(other) and all(k in other and other[k] == v for k, v in self.entries)
-        except (TypeError, KeyError): return False
+        """Compare keys and values without relying on dictionary storage."""
+        try:
+            if len(self) != len(other):
+                return False
+
+            for key, value in self.entries:
+                if key not in other:
+                    return False
+
+                if other[key] != value:
+                    return False
+
+            return True
+        except (TypeError, KeyError):
+            return False
