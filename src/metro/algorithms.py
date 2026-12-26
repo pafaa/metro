@@ -3,7 +3,7 @@
 These algorithms use the project's manually implemented data structures.
 """
 
-from .data_structures import CustomSet, LinearMap, Queue, Stack
+from .data_structures import CustomSet, Deque, LinearMap, Stack
 
 
 def bfs(graph, start, blocked=None):
@@ -18,11 +18,11 @@ def bfs(graph, start, blocked=None):
     parent.set(start, None)
     distance.set(start, 0)
 
-    station_queue = Queue()
-    station_queue.enqueue(start)
+    station_queue = Deque()
+    station_queue.append(start)
 
     while not station_queue.is_empty():
-        current_station = station_queue.dequeue()
+        current_station = station_queue.popleft()
         current_distance = distance.get(current_station)
 
         for neighbor in graph.get(current_station, []):
@@ -34,7 +34,7 @@ def bfs(graph, start, blocked=None):
 
             parent.set(neighbor, current_station)
             distance.set(neighbor, current_distance + 1)
-            station_queue.enqueue(neighbor)
+            station_queue.append(neighbor)
 
     return parent, distance
 
