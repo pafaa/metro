@@ -1,7 +1,7 @@
 """Route-finding functions for the metro network."""
 
 from .algorithms import bfs, reconstruct_path
-from .data_structures import CustomSet, LinearMap, Queue
+from .data_structures import CustomSet, Deque, LinearMap
 
 
 def fewest_stations(graph, origin, destination, blocked=None):
@@ -160,17 +160,17 @@ def fewest_transfers(lines, origin, destination, blocked=None):
     line_graph = _build_line_graph(usable_lines)
     parent = LinearMap()
     transfer_at = LinearMap()
-    line_queue = Queue()
+    line_queue = Deque()
 
     for line_name in starting_lines:
         if not parent.contains(line_name):
             parent.set(line_name, None)
-            line_queue.enqueue(line_name)
+            line_queue.append(line_name)
 
     destination_line = None
 
     while not line_queue.is_empty():
-        current_line = line_queue.dequeue()
+        current_line = line_queue.popleft()
 
         if current_line in destination_lines:
             destination_line = current_line
@@ -184,7 +184,7 @@ def fewest_transfers(lines, origin, destination, blocked=None):
 
             parent.set(neighbor_line, current_line)
             transfer_at.set(neighbor_line, interchange_station)
-            line_queue.enqueue(neighbor_line)
+            line_queue.append(neighbor_line)
 
     if destination_line is None:
         return None
