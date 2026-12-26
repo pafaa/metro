@@ -7,7 +7,8 @@ The project's core data structures are implemented in source code. It intentiona
 | Structure | Implementation | Used for |
 |---|---|---|
 | Linked List | src/metro/data_structures/linked_list.py | Graph stations and adjacency lists |
-| Queue | Circular array in queue.py | BFS |
+| Deque | Doubly linked nodes in deque.py | BFS and fewest-transfer route search |
+| Queue | Circular array in queue.py | Standalone FIFO data structure |
 | Stack | Standalone linked nodes in stack.py (top pointer) | Iterative DFS; O(1) push, pop and peek |
 | Linear Map | Sequential key/value pairs in linear_map.py | Parent/distance and station/line associations; no hashing |
 | Custom Set | Dynamic array in custom_set.py | Visited and blocked stations |
