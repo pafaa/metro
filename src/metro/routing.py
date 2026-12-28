@@ -1,24 +1,82 @@
 """Route-finding functions for the metro network."""
 
-from .algorithms import bfs, reconstruct_path
 from .data_structures import CustomSet, Deque, LinearMap
 
 
 def fewest_stations(graph, origin, destination, blocked=None):
-    """Find a route with the fewest track connections using BFS."""
-    parent, distance = bfs(graph.adj, origin, blocked)
+    """Find the route with the fewest stations using BFS and a parent array."""
+    stations = graph.stations
+    blocked_stations = CustomSet(blocked or [])
 
-    if not parent.contains(destination):
+    def find_station_index(target_station):
+        for index in range(len(stations)):
+            if stations[index] == target_station:
+                return index
+
+        return -1
+
+    origin_index = find_station_index(origin)
+    destination_index = find_station_index(destination)
+
+    if origin_index == -1 or destination_index == -1:
         return None
 
-    route = reconstruct_path(parent, destination)
-    edge_count = distance.get(destination)
-    station_count = edge_count + 1
+    if origin in blocked_stations or destination in blocked_stations:
+        return None
+
+    # Each array position represents the station at the same index.
+    parent = [-1] * len(stations)
+    visited = [False] * len(stations)
+
+    # Use the project's manually implemented queue.
+    station_queue = Deque()
+    station_queue.append(origin_index)
+    visited[origin_index] = True
+
+    # Explore stations level by level.
+    while not station_queue.is_empty():
+        current_index = station_queue.popleft()
+
+        if current_index == destination_index:
+            break
+
+        current_station = stations[current_index]
+
+        for neighbor in graph.neighbors(current_station):
+            if neighbor in blocked_stations:
+                continue
+
+            neighbor_index = find_station_index(neighbor)
+
+            if neighbor_index == -1:
+                continue
+
+            if visited[neighbor_index]:
+                continue
+
+            visited[neighbor_index] = True
+            parent[neighbor_index] = current_index
+            station_queue.append(neighbor_index)
+
+    if not visited[destination_index]:
+        return None
+
+    # Reconstruct the route by following parent indexes backwards.
+    route = []
+    current_index = destination_index
+
+    while current_index != -1:
+        route.append(stations[current_index])
+        current_index = parent[current_index]
+
+    route.reverse()
+
+    edge_count = len(route) - 1
 
     return {
         "path": route,
         "edges": edge_count,
-        "stations": station_count,
+        "stations": len(route),
     }
 
 
