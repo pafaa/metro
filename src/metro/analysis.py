@@ -1,7 +1,7 @@
 """Network-wide analysis functions for the metro graph."""
 
 from .algorithms import bfs, dfs_reachable, find_cycles_undirected
-from .data_structures import CustomSet, LinearMap
+from .data_structures import CustomSet, LinearMap, LinkedList
 
 
 def graph_center_and_diameter(graph):
@@ -135,3 +135,27 @@ def network_after_closure(graph, start, blocked_stations):
 def cycles_report(graph):
     """Return the cycles found in the metro station graph."""
     return find_cycles_undirected(graph.adj)
+
+
+def find_interchange_stations(graph):
+    """Return stations served by more than one line and their line names."""
+    station_lines = LinearMap()
+
+    for line_name, stations in graph.line_items():
+        for station in stations:
+            if station_lines.contains(station):
+                lines = station_lines.get(station)
+                if not lines.contains(line_name):
+                    lines.append(line_name)
+            else:
+                lines = LinkedList()
+                lines.append(line_name)
+                station_lines.set(station, lines)
+
+    interchange_stations = LinearMap()
+
+    for station, lines in station_lines.items():
+        if len(lines) > 1:
+            interchange_stations.set(station, lines)
+
+    return interchange_stations
