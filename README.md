@@ -22,9 +22,10 @@ The project's core data structures are implemented in source code. It intentiona
 PYTHONPATH=src python main.py --from "Tajrish" --to "Azadi Sq."
 PYTHONPATH=src python main.py --center
 PYTHONPATH=src python main.py --dfs "Tajrish"
+PYTHONPATH=src python main.py --from "Tajrish" --to "Azadi Sq." --map
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-Default route mode minimizes line transfers. Use --mode fewest-stations to minimize track segments.
+Default route mode minimizes line transfers. Use --mode fewest-stations to minimize track segments. Add --map to export a self-contained HTML route map to route.html; open that file in a web browser. The highlighted route is shown in red.
 
 The CSV files in data/ are sample data, not a complete official metro dataset. See docs/report.md for algorithm and complexity details.
