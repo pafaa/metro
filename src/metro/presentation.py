@@ -163,3 +163,25 @@ def print_cycles_fa(cycles, station_name):
             station_name(station) for station in closed_cycle
         ]
         print(f"{index}. " + " ← ".join(translated_stations))
+
+
+
+def print_stations_within_k_fa(groups, start, maximum_distance, station_name):
+    """Print stations reachable within k edges, grouped by distance."""
+    print("ایستگاه‌های قابل دسترسی از مبدأ:", station_name(start))
+    print("حداکثر فاصله:", maximum_distance, "یال")
+
+    if not groups:
+        print("هیچ ایستگاه قابل دسترسی‌ای پیدا نشد.")
+        return
+
+    print("\nایستگاه‌ها بر اساس فاصله:")
+
+    for distance, stations in groups:
+        translated_stations = [
+            station_name(station) for station in stations
+        ]
+        print(
+            f"  فاصله {distance}: "
+            + "، ".join(translated_stations)
+        )
