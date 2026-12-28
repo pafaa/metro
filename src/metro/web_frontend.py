@@ -123,7 +123,7 @@ def export_route_report_html(
         metric_label = "تعداد ایستگاه‌ها"
         metric_value = station_count
 
-    html_document = f\'''<!DOCTYPE html>
+    html_document = f'''<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -178,7 +178,7 @@ def export_route_report_html(
     </main>
 </body>
 </html>
-\'''
+'''
 
     output_path = Path(output_file)
     output_path.write_text(html_document, encoding="utf-8")
