@@ -23,10 +23,10 @@ PYTHONPATH=src python main.py --from "Tajrish" --to "Azadi Sq."
 PYTHONPATH=src python main.py --center
 PYTHONPATH=src python main.py --dfs "Tajrish"
 PYTHONPATH=src python main.py --from "Tajrish" --to "Azadi Sq." --map
-PYTHONPATH=src python main.py --from "Tajrish" --to "Azadi Sq." --html-report
+PYTHONPATH=src python main.py --web
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-Default route mode minimizes line transfers. Use --mode fewest-stations to minimize track segments. Add --map to export a self-contained HTML route map to route.html; open that file in a web browser. The highlighted route is shown in red. Use --html-report to generate route_report.html, a separate Persian HTML/CSS report showing transfer instructions and graph diameter/center. This option does not change the existing terminal output. The stylesheet is in web/report.css.
+Default route mode minimizes line transfers. Use --mode fewest-stations to minimize track segments. Add --map to keep using the existing static SVG/HTML route export. Run --web to start the interactive local website at http://127.0.0.1:8000. The browser interface lets you choose origin, destination, and route mode, calculate routes, swap stations, view transfer instructions, and inspect network diameter, center, lines, and interchange stations. The web interface runs locally and does not change the output of the existing CLI commands.
 
 The CSV files in data/ are sample data, not a complete official metro dataset. See docs/report.md for algorithm and complexity details.
