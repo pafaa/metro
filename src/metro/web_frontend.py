@@ -105,7 +105,7 @@ def export_route_report_html(
     )
 
     route_steps = _route_steps(result, mode, station_name, line_name)
-    steps_html = "\\n".join(
+    steps_html = "\n".join(
         f"<li>{escape(step)}</li>" for step in route_steps
     )
     center_html = _center_summary(graph, station_name)
