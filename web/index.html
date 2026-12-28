@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="سامانه تعاملی مسیریابی مترو">
+    <title>مسیریاب مترو</title>
+    <link rel="stylesheet" href="/app.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <main class="page">
+        <header class="page-header">
+            <div class="brand-mark" aria-hidden="true">M</div>
+            <div>
+                <p class="eyebrow">METRO ROUTE PLANNER</p>
+                <h1>مسیریاب هوشمند مترو</h1>
+                <p class="subtitle">مسیرت رو انتخاب کن؛ بقیه‌اش با ما.</p>
+            </div>
+            <span class="live-badge"><span></span> شبکه فعال</span>
+        </header>
+
+        <section class="search-panel" aria-labelledby="search-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">PLAN YOUR JOURNEY</p>
+                    <h2 id="search-title">مسیرت رو پیدا کن</h2>
+                </div>
+                <span class="step-number">۰۱</span>
+            </div>
+
+            <form id="route-form">
+                <div class="station-fields">
+                    <label class="field">
+                        <span>ایستگاه مبدأ</span>
+                        <select id="origin" required>
+                            <option value="">انتخاب ایستگاه مبدأ</option>
+                        </select>
+                    </label>
+                    <button class="swap-button" id="swap-stations" type="button"
+                        aria-label="جابجایی مبدأ و مقصد" title="جابجایی مبدأ و مقصد">↕</button>
+                    <label class="field">
+                        <span>ایستگاه مقصد</span>
+                        <select id="destination" required>
+                            <option value="">انتخاب ایستگاه مقصد</option>
+                        </select>
+                    </label>
+                </div>
+
+                <fieldset class="mode-fieldset">
+                    <legend>روش مسیریابی</legend>
+                    <label class="mode-option">
+                        <input type="radio" name="mode" value="fewest-transfers" checked>
+                        <span class="mode-card">
+                            <strong>کمترین تعویض</strong>
+                            <small>تعداد جابه‌جایی بین خطوط کمتر</small>
+                        </span>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="mode" value="fewest-stations">
+                        <span class="mode-card">
+                            <strong>کمترین ایستگاه</strong>
+                            <small>کوتاه‌ترین مسیر از نظر تعداد حرکت</small>
+                        </span>
+                    </label>
+                </fieldset>
+
+                <button class="primary-button" id="find-route" type="submit">
+                    <span>محاسبه مسیر</span><span aria-hidden="true">←</span>
+                </button>
+                <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section id="route-result" class="result-panel" hidden aria-live="polite">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">YOUR JOURNEY</p>
+                    <h2>مسیر پیشنهادی</h2>
+                </div>
+                <span class="result-tag">محاسبه شد</span>
+            </div>
+            <div class="route-summary" id="route-summary"></div>
+            <div class="route-layout">
+                <div class="route-visual">
+                    <h3>ایستگاه‌های مسیر</h3>
+                    <ol id="station-list" class="station-list"></ol>
+                </div>
+                <div class="instructions">
+                    <h3>راهنمای حرکت</h3>
+                    <ol id="instruction-list"></ol>
+                </div>
+            </div>
+            <div id="line-chips" class="line-chips"></div>
+        </section>
+
+        <section class="network-panel">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">NETWORK OVERVIEW</p>
+                    <h2>وضعیت شبکه مترو</h2>
+                </div>
+                <span class="step-number">۰۲</span>
+            </div>
+            <div id="network-metrics" class="network-metrics">
+                <p class="loading">در حال دریافت اطلاعات شبکه...</p>
+            </div>
+            <div class="network-details">
+                <div>
+                    <h3>خطوط مترو</h3>
+                    <div id="line-list" class="line-list"></div>
+                </div>
+                <div>
+                    <h3>ایستگاه‌های تعویض خط</h3>
+                    <div id="interchange-list" class="interchange-list"></div>
+                </div>
+            </div>
+        </section>
+        <footer>Metro Route Planner <span>•</span> اجرای محلی روی سیستم شما</footer>
+    </main>
+</body>
+</html>
