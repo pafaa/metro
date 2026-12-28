@@ -5,6 +5,7 @@ from metro.graph import MetroGraph
 from metro.algorithms import (
     bfs, reconstruct_path, dfs_reachable, all_simple_paths_limited,
     find_cycles_undirected,
+    stations_within_k,
 )
 from metro.routing import fewest_stations, fewest_transfers
 from metro.analysis import graph_center_and_diameter, network_after_closure
@@ -85,6 +86,33 @@ class MetroProjectTests(unittest.TestCase):
     def test_limited_paths_respects_bound(self):
         self.assertEqual(all_simple_paths_limited(self.g.adj, "A", "F", 3), [])
         self.assertTrue(all_simple_paths_limited(self.g.adj, "A", "F", 5))
+
+    def test_stations_within_k_grouped_by_distance(self):
+        groups = stations_within_k(self.g.adj, "A", 2)
+        self.assertEqual(
+            groups,
+            [
+                (0, ["A"]),
+                (1, ["B"]),
+                (2, ["C"]),
+            ],
+        )
+
+    def test_stations_within_k_zero(self):
+        self.assertEqual(
+            stations_within_k(self.g.adj, "A", 0),
+            [(0, ["A"])],
+        )
+
+    def test_stations_within_k_unknown_origin(self):
+        self.assertEqual(stations_within_k(self.g.adj, "missing", 2), [])
+
+    def test_stations_within_k_negative_distance(self):
+        self.assertEqual(stations_within_k(self.g.adj, "A", -1), [])
+
+    def test_stations_within_k_respects_blocked_station(self):
+        groups = stations_within_k(self.g.adj, "A", 5, blocked=["C"])
+        self.assertEqual(groups, [(0, ["A"]), (1, ["B"])])
 
     def test_fewest_stations(self):
         result = fewest_stations(self.g, "A", "F")
