@@ -185,3 +185,39 @@ def print_stations_within_k_fa(groups, start, maximum_distance, station_name):
             f"  فاصله {distance}: "
             + "، ".join(translated_stations)
         )
+
+
+
+def print_closure_report_fa(result, origin, station_name):
+    """Print reachability and connected components after station closures."""
+    blocked_stations = sorted(result["blocked"])
+    translated_blocked = [
+        station_name(station) for station in blocked_stations
+    ]
+
+    print("گزارش بستن موقت ایستگاه‌ها")
+    print("ایستگاه‌های بسته‌شده:", "، ".join(translated_blocked))
+    print("مبدأ بررسی:", station_name(origin))
+    print("تعداد مؤلفه‌های همبند پس از بستن ایستگاه‌ها:",
+          result["component_count"])
+
+    print("\nمؤلفه‌های همبند:")
+    for index, component in enumerate(result["components"], 1):
+        translated_component = [
+            station_name(station) for station in component
+        ]
+        print(f"  مؤلفه {index}: " + "، ".join(translated_component))
+
+    reachable_stations = sorted(result["reachable"])
+    translated_reachable = [
+        station_name(station) for station in reachable_stations
+    ]
+    print("\nقابل دسترسی از مبدأ:")
+    print("  " + ("، ".join(translated_reachable) or "هیچ‌کدام"))
+
+    unreachable_stations = sorted(result["unreachable"])
+    translated_unreachable = [
+        station_name(station) for station in unreachable_stations
+    ]
+    print("\nغیرقابل دسترسی از مبدأ:")
+    print("  " + ("، ".join(translated_unreachable) or "هیچ‌کدام"))
