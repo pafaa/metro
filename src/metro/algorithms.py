@@ -99,10 +99,10 @@ def all_simple_paths_limited(
     graph,
     start,
     destination,
-    max_edges,
+    max_stations,
     blocked=None,
 ):
-    """Find simple paths without using more than max_edges connections."""
+    """Find simple paths containing no more than max_stations stations."""
     blocked_stations = CustomSet(blocked or [])
 
     if start not in graph or destination not in graph:
@@ -111,7 +111,7 @@ def all_simple_paths_limited(
     if start in blocked_stations or destination in blocked_stations:
         return []
 
-    if max_edges < 0:
+    if max_stations <= 0:
         return []
 
     results = []
@@ -123,8 +123,7 @@ def all_simple_paths_limited(
             results.append(current_path.copy())
             return
 
-        edge_count = len(current_path) - 1
-        if edge_count >= max_edges:
+        if len(current_path) >= max_stations:
             return
 
         for neighbor in graph.get(current_station, []):
