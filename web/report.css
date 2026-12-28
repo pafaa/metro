@@ -1,0 +1,140 @@
+:root {
+    font-family: Tahoma, Arial, sans-serif;
+    color: #202124;
+    background: #f7f8fa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 36px 20px;
+}
+
+.page {
+    max-width: 1160px;
+    margin: 0 auto;
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: 1.8rem;
+}
+
+.subtitle {
+    margin: 0 0 24px;
+    color: #667085;
+}
+
+.panel {
+    margin: 18px 0;
+    padding: 24px;
+    border: 1px solid #d0d5dd;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, .05);
+}
+
+.terminal {
+    overflow-wrap: anywhere;
+    direction: ltr;
+    text-align: left;
+    font: 1rem/1.7 "Courier New", monospace;
+    color: #242424;
+}
+
+.command {
+    margin: 0 0 18px;
+    font-weight: 700;
+}
+
+.route-heading {
+    margin: 0 0 10px;
+    font-size: 1.2rem;
+    color: #344054;
+}
+
+.route-steps {
+    margin: 0;
+    padding: 0 26px 0 0;
+    direction: rtl;
+    text-align: right;
+    font-size: 1.05rem;
+    line-height: 2;
+}
+
+.route-steps li {
+    padding: 2px 0;
+}
+
+.metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.metric {
+    flex: 1 1 180px;
+    padding: 14px 16px;
+    border-radius: 9px;
+    background: #f2f4f7;
+}
+
+.metric span {
+    display: block;
+    margin-bottom: 5px;
+    color: #667085;
+    font-size: .9rem;
+}
+
+.metric strong {
+    font-size: 1.2rem;
+}
+
+.center-line {
+    margin: 0;
+    text-align: right;
+    direction: rtl;
+    font-size: 1.15rem;
+    line-height: 1.9;
+}
+
+.center-line strong {
+    color: #157347;
+}
+
+.footer {
+    margin-top: 24px;
+    color: #667085;
+    font-size: .85rem;
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    body {
+        padding: 18px 10px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .route-steps {
+        font-size: .96rem;
+    }
+}
+
+@media print {
+    body {
+        padding: 0;
+        background: #fff;
+    }
+
+    .panel {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+}
