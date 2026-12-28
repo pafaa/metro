@@ -12,12 +12,14 @@ from metro.algorithms import (
 from metro.analysis import (
     cycles_report,
     graph_center_and_diameter,
+    find_interchange_stations,
     network_after_closure,
 )
 from metro.data_loader import load_metro
 from metro.presentation import (
     line_name_fa,
     print_center_fa,
+    print_interchange_stations_fa,
     print_cycles_fa,
     print_route_fa,
     print_stations_within_k_fa,
@@ -85,6 +87,11 @@ def _create_argument_parser():
         dest="blocked",
         nargs="+",
         help="temporarily close one or more stations",
+    )
+    parser.add_argument(
+        "--interchanges",
+        action="store_true",
+        help="list stations served by more than one metro line",
     )
     parser.add_argument(
         "--center",
@@ -220,6 +227,15 @@ def main():
     arguments = parser.parse_args()
     graph = load_metro(Path(arguments.data))
 
+    if arguments.interchanges:
+        interchanges = find_interchange_stations(graph)
+        print_interchange_stations_fa(
+            interchanges,
+            station_name_fa,
+            line_name_fa,
+        )
+        return
+
     if arguments.center:
         _handle_center_request(graph)
         return
@@ -268,7 +284,7 @@ def main():
     if not arguments.origin or not arguments.destination:
         parser.error(
             "provide --from and --to, or use "
-            "--center / --cycles / --dfs / --within-k"
+            "--center / --cycles / --dfs / --within-k / --interchanges"
         )
 
     result = _find_route(
