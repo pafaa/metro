@@ -1,4 +1,6 @@
 import unittest
+import tempfile
+from pathlib import Path
 
 from metro.data_structures import Stack
 from metro.graph import MetroGraph
@@ -14,6 +16,7 @@ from metro.analysis import (
     find_interchange_stations,
 )
 from metro.presentation import station_name_fa, line_name_fa
+from metro.visualization import export_route_html, export_route_svg
 
 
 class StackTests(unittest.TestCase):
@@ -222,6 +225,34 @@ class MetroProjectTests(unittest.TestCase):
             "Red": ["A", "B", "A"],
         })
         self.assertEqual(len(find_interchange_stations(graph)), 0)
+
+    def test_export_route_html_contains_route_and_svg_map(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            output_file = Path(temporary_directory) / "route.html"
+            result = export_route_html(
+                self.g,
+                ["A", "B", "C", "D"],
+                output_file,
+            )
+
+            html_content = output_file.read_text(encoding="utf-8")
+
+            self.assertEqual(result, str(output_file))
+            self.assertIn("<!DOCTYPE html>", html_content)
+            self.assertIn("<svg", html_content)
+            self.assertIn("Origin: <strong>A</strong>", html_content)
+            self.assertIn("Destination: <strong>D</strong>", html_content)
+            self.assertIn("<li>A</li>", html_content)
+            self.assertIn("<li>D</li>", html_content)
+
+    def test_export_route_svg_remains_available(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            output_file = Path(temporary_directory) / "route.svg"
+            export_route_svg(self.g, ["A", "B", "C"], output_file)
+
+            svg_content = output_file.read_text(encoding="utf-8")
+            self.assertIn("<svg", svg_content)
+            self.assertIn("</svg>", svg_content)
 
     def test_persian_labels(self):
         self.assertEqual(station_name_fa("Tajrish"), "تجریش")
