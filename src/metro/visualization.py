@@ -204,8 +204,10 @@ def _draw_line_legend(svg_parts, line_colors):
         )
 
 
-def export_route_svg(graph, route, output_file="route.svg"):
-    """Export the metro graph and selected route as an SVG image."""
+
+
+def _build_route_svg(graph, route):
+    """Build and return the SVG markup for the metro route."""
     stations = list(graph.adj)
 
     if not stations:
@@ -252,9 +254,155 @@ def export_route_svg(graph, route, output_file="route.svg"):
     _draw_line_legend(svg_parts, line_colors)
 
     svg_parts.append("</svg>")
+    return "\\n".join(svg_parts)
+
+
+def export_route_svg(graph, route, output_file="route.svg"):
+    """Export the metro graph and selected route as an SVG image."""
+    svg_markup = _build_route_svg(graph, route)
+    output_path = Path(output_file)
+    output_path.write_text(svg_markup, encoding="utf-8")
+    return str(output_path)
+
+
+def export_route_html(graph, route, output_file="route.html"):
+    """Export a self-contained HTML page containing the highlighted route map."""
+    if not route:
+        raise ValueError("Cannot create a route map for an empty route.")
+
+    svg_markup = _build_route_svg(graph, route)
+    origin = escape(str(route[0]))
+    destination = escape(str(route[-1]))
+    translated_route = [
+        f"<li>{escape(str(station))}</li>"
+        for station in route
+    ]
+    route_list = "\\n".join(translated_route)
+
+    html_document = f\'''<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metro Route Map</title>
+    <style>
+        * {{
+            box-sizing: border-box;
+        }}
+
+        body {{
+            margin: 0;
+            padding: 32px;
+            color: #263238;
+            background: #f3f6f8;
+            font-family: Arial, sans-serif;
+        }}
+
+        main {{
+            max-width: 1200px;
+            margin: 0 auto;
+        }}
+
+        h1 {{
+            margin-bottom: 8px;
+        }}
+
+        .subtitle {{
+            color: #607d8b;
+            margin-top: 0;
+        }}
+
+        .route-card, .map-card {{
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 22px;
+            margin-top: 20px;
+            box-shadow: 0 3px 14px rgba(0, 0, 0, 0.07);
+        }}
+
+        .route-summary {{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 28px;
+            margin-bottom: 16px;
+        }}
+
+        .route-summary strong {{
+            color: #e53935;
+        }}
+
+        .station-list {{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0;
+            list-style: none;
+        }}
+
+        .station-list li {{
+            background: #ffebee;
+            border: 1px solid #ffcdd2;
+            border-radius: 20px;
+            padding: 7px 12px;
+        }}
+
+        .map {{
+            width: 100%;
+            overflow-x: auto;
+        }}
+
+        .map svg {{
+            display: block;
+            width: 100%;
+            min-width: 680px;
+            height: auto;
+        }}
+
+        .hint {{
+            color: #607d8b;
+            font-size: 0.9rem;
+        }}
+
+        @media (max-width: 600px) {{
+            body {{
+                padding: 14px;
+            }}
+
+            .route-card, .map-card {{
+                padding: 14px;
+            }}
+        }}
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Metro Route Map</h1>
+        <p class="subtitle">Schematic view of the metro network and selected route</p>
+
+        <section class="route-card">
+            <div class="route-summary">
+                <span>Origin: <strong>{origin}</strong></span>
+                <span>Destination: <strong>{destination}</strong></span>
+                <span>Stations: <strong>{len(route)}</strong></span>
+            </div>
+            <h2>Selected route</h2>
+            <ol class="station-list">
+                {route_list}
+            </ol>
+            <p class="hint">The selected route is highlighted in red on the map.</p>
+        </section>
+
+        <section class="map-card">
+            <h2>Metro network</h2>
+            <div class="map">
+                {svg_markup}
+            </div>
+        </section>
+    </main>
+</body>
+</html>
+\'''
 
     output_path = Path(output_file)
-    output_path.write_text("
-".join(svg_parts), encoding="utf-8")
-
+    output_path.write_text(html_document, encoding="utf-8")
     return str(output_path)
