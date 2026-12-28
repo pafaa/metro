@@ -254,7 +254,7 @@ def _build_route_svg(graph, route):
     _draw_line_legend(svg_parts, line_colors)
 
     svg_parts.append("</svg>")
-    return "\\n".join(svg_parts)
+    return "\n".join(svg_parts)
 
 
 def export_route_svg(graph, route, output_file="route.svg"):
@@ -277,9 +277,9 @@ def export_route_html(graph, route, output_file="route.html"):
         f"<li>{escape(str(station))}</li>"
         for station in route
     ]
-    route_list = "\\n".join(translated_route)
+    route_list = "\n".join(translated_route)
 
-    html_document = f\'''<!DOCTYPE html>
+    html_document = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -401,7 +401,7 @@ def export_route_html(graph, route, output_file="route.html"):
     </main>
 </body>
 </html>
-\'''
+'''
 
     output_path = Path(output_file)
     output_path.write_text(html_document, encoding="utf-8")
