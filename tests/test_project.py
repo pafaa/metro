@@ -17,6 +17,7 @@ from metro.analysis import (
 )
 from metro.presentation import station_name_fa, line_name_fa
 from metro.visualization import export_route_html, export_route_svg
+from metro.web_frontend import export_route_report_html
 
 
 class StackTests(unittest.TestCase):
@@ -225,6 +226,35 @@ class MetroProjectTests(unittest.TestCase):
             "Red": ["A", "B", "A"],
         })
         self.assertEqual(len(find_interchange_stations(graph)), 0)
+
+    def test_html_report_contains_route_steps_and_network_center(self):
+        route_result = fewest_transfers(
+            self.g.lines,
+            "A",
+            "F",
+        )
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            output_file = Path(temporary_directory) / "route_report.html"
+            export_route_report_html(
+                self.g,
+                route_result,
+                "A",
+                "F",
+                "fewest-transfers",
+                station_name_fa,
+                line_name_fa,
+                output_file,
+            )
+
+            html_content = output_file.read_text(encoding="utf-8")
+
+            self.assertIn('<html lang="fa" dir="rtl">', html_content)
+            self.assertIn("مسیر با کمترین تعویض", html_content)
+            self.assertIn("از ایستگاه", html_content)
+            self.assertIn("قطر شبکه:", html_content)
+            self.assertIn("ایستگاه مرکزی:", html_content)
+            self.assertIn("font-family: Tahoma", html_content)
 
     def test_export_route_html_contains_route_and_svg_map(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
