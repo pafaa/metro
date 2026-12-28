@@ -4,7 +4,11 @@ import argparse
 import sys
 from pathlib import Path
 
-from metro.algorithms import all_simple_paths_limited, dfs_reachable
+from metro.algorithms import (
+    all_simple_paths_limited,
+    dfs_reachable,
+    stations_within_k,
+)
 from metro.analysis import (
     cycles_report,
     graph_center_and_diameter,
@@ -16,6 +20,7 @@ from metro.presentation import (
     print_center_fa,
     print_cycles_fa,
     print_route_fa,
+    print_stations_within_k_fa,
     station_name_fa,
 )
 from metro.routing import fewest_stations, fewest_transfers
@@ -63,6 +68,11 @@ def _create_argument_parser():
             "optimize for fewest line changes (default) "
             "or fewest stations"
         ),
+    )
+    parser.add_argument(
+        "--within-k",
+        type=int,
+        help="list stations reachable from --from within this many edges",
     )
     parser.add_argument(
         "--max-edges",
@@ -125,6 +135,27 @@ def _handle_dfs_request(parser, graph, starting_station):
     print(
         f"\nتعداد ایستگاه‌های قابل دسترسی: "
         f"{len(reached_stations)}"
+    )
+
+
+def _handle_within_k_request(parser, graph, origin, maximum_distance):
+    """Find and display stations reachable within the requested distance."""
+    if not graph.has_station(origin):
+        parser.error(f"unknown station: {origin}")
+
+    if maximum_distance < 0:
+        parser.error("--within-k must be zero or greater")
+
+    groups = stations_within_k(
+        graph.adj,
+        origin,
+        maximum_distance,
+    )
+    print_stations_within_k_fa(
+        groups,
+        origin,
+        maximum_distance,
+        station_name_fa,
     )
 
 
@@ -206,6 +237,17 @@ def main():
         _handle_dfs_request(parser, graph, arguments.dfs)
         return
 
+    if arguments.within_k is not None:
+        if not arguments.origin:
+            parser.error("--within-k requires --from STATION")
+        _handle_within_k_request(
+            parser,
+            graph,
+            arguments.origin,
+            arguments.within_k,
+        )
+        return
+
     if arguments.blocked and arguments.origin:
         _handle_closure_request(
             graph,
@@ -230,7 +272,7 @@ def main():
     if not arguments.origin or not arguments.destination:
         parser.error(
             "provide --from and --to, or use "
-            "--center / --cycles / --dfs"
+            "--center / --cycles / --dfs / --within-k"
         )
 
     result = _find_route(
