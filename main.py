@@ -21,6 +21,7 @@ from metro.presentation import (
     print_cycles_fa,
     print_route_fa,
     print_stations_within_k_fa,
+    print_closure_report_fa,
     station_name_fa,
 )
 from metro.routing import fewest_stations, fewest_transfers
@@ -82,7 +83,8 @@ def _create_argument_parser():
     parser.add_argument(
         "--close",
         dest="blocked",
-        help="temporarily close this station",
+        nargs="+",
+        help="temporarily close one or more stations",
     )
     parser.add_argument(
         "--center",
@@ -159,28 +161,21 @@ def _handle_within_k_request(parser, graph, origin, maximum_distance):
     )
 
 
-def _handle_closure_request(graph, origin, blocked_station):
-    """Display network reachability after one station is closed."""
-    report = network_after_closure(graph, origin, blocked_station)
+def _handle_closure_request(parser, graph, origin, blocked_stations):
+    """Display DFS reachability and components after station closures."""
+    if not graph.has_station(origin):
+        parser.error(f"unknown origin station: {origin}")
 
-    print("نتیجه بررسی بسته‌شدن ایستگاه:")
-    print("ایستگاه بسته‌شده:", station_name_fa(blocked_station))
+    try:
+        report = network_after_closure(
+            graph,
+            origin,
+            blocked_stations,
+        )
+    except ValueError as error:
+        parser.error(str(error))
 
-    reachable_stations = sorted(report["reachable"])
-    unreachable_stations = sorted(report["unreachable"])
-
-    translated_reachable = [
-        station_name_fa(station) for station in reachable_stations
-    ]
-    translated_unreachable = [
-        station_name_fa(station) for station in unreachable_stations
-    ]
-
-    print("قابل دسترسی:", "، ".join(translated_reachable))
-    print(
-        "غیرقابل دسترسی:",
-        "، ".join(translated_unreachable) or "هیچ‌کدام",
-    )
+    print_closure_report_fa(report, origin, station_name_fa)
 
 
 def _handle_limited_paths_request(
@@ -250,6 +245,7 @@ def main():
 
     if arguments.blocked and arguments.origin:
         _handle_closure_request(
+            parser,
             graph,
             arguments.origin,
             arguments.blocked,
