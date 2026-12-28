@@ -157,6 +157,36 @@ class MetroProjectTests(unittest.TestCase):
         self.assertEqual(result["reachable"], {"A", "B"})
         self.assertEqual(result["unreachable"], {"D", "E", "F"})
 
+    def test_multiple_station_closures_use_dfs_and_count_components(self):
+        graph = MetroGraph()
+        graph.add_edge("A", "B")
+        graph.add_edge("B", "C")
+        graph.add_edge("D", "E")
+        graph.add_station("F")
+
+        result = network_after_closure(graph, "A", ["B", "E"])
+
+        self.assertEqual(result["reachable"], {"A"})
+        self.assertEqual(result["unreachable"], {"C", "D", "F"})
+        self.assertEqual(result["component_count"], 4)
+        self.assertEqual(
+            result["components"],
+            [["A"], ["C"], ["D"], ["F"]],
+        )
+        self.assertEqual(result["blocked"], {"B", "E"})
+
+    def test_closure_accepts_single_station_string(self):
+        result = network_after_closure(self.g, "A", "C")
+        self.assertEqual(result["component_count"], 2)
+
+    def test_closure_rejects_unknown_closed_station(self):
+        with self.assertRaises(ValueError):
+            network_after_closure(self.g, "A", ["missing"])
+
+    def test_closure_rejects_closed_origin(self):
+        with self.assertRaises(ValueError):
+            network_after_closure(self.g, "A", ["A"])
+
     def test_persian_labels(self):
         self.assertEqual(station_name_fa("Tajrish"), "تجریش")
         self.assertEqual(line_name_fa("Line 1"), "خط ۱")
