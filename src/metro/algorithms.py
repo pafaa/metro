@@ -186,3 +186,47 @@ def find_cycles_undirected(graph):
             walk(station, None, [])
 
     return found_cycles
+
+
+
+def stations_within_k(graph, start, k, blocked=None):
+    """Return stations reachable within k edges, grouped by distance."""
+    blocked_stations = CustomSet(blocked or [])
+
+    if k < 0 or start in blocked_stations or start not in graph:
+        return []
+
+    distance = LinearMap()
+    station_queue = Deque()
+    groups = [[0, [start]]]
+
+    distance.set(start, 0)
+    station_queue.append(start)
+
+    while not station_queue.is_empty():
+        current_station = station_queue.popleft()
+        current_distance = distance.get(current_station)
+
+        if current_distance == k:
+            continue
+
+        for neighbor in graph.get(current_station, []):
+            if neighbor in blocked_stations:
+                continue
+
+            if distance.contains(neighbor):
+                continue
+
+            neighbor_distance = current_distance + 1
+            distance.set(neighbor, neighbor_distance)
+            station_queue.append(neighbor)
+
+            while len(groups) <= neighbor_distance:
+                groups.append([len(groups), []])
+
+            groups[neighbor_distance][1].append(neighbor)
+
+    return [
+        (distance_level, stations_at_distance)
+        for distance_level, stations_at_distance in groups
+    ]
