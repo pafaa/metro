@@ -78,9 +78,9 @@ def _create_argument_parser():
         help="list stations reachable from --from within this many edges",
     )
     parser.add_argument(
-        "--max-edges",
+        "--max-stations",
         type=int,
-        help="enumerate simple paths up to this many edges",
+        help="enumerate simple paths containing at most this many stations",
     )
     parser.add_argument(
         "--close",
@@ -189,19 +189,19 @@ def _handle_limited_paths_request(
     graph,
     origin,
     destination,
-    maximum_edges,
+    maximum_stations,
 ):
-    """Find and display simple paths within the requested edge limit."""
+    """Find and display simple paths within the requested station limit."""
     paths = all_simple_paths_limited(
         graph.adj,
         origin,
         destination,
-        maximum_edges,
+        maximum_stations,
     )
 
     print(
         f"تعداد مسیرهای ساده با حداکثر "
-        f"{maximum_edges} یال: {len(paths)}"
+        f"{maximum_stations} ایستگاه: {len(paths)}"
     )
 
     for index, path in enumerate(paths, 1):
@@ -271,13 +271,13 @@ def main():
     if (
         arguments.origin
         and arguments.destination
-        and arguments.max_edges is not None
+        and arguments.max_stations is not None
     ):
         _handle_limited_paths_request(
             graph,
             arguments.origin,
             arguments.destination,
-            arguments.max_edges,
+            arguments.max_stations,
         )
         return
 
