@@ -27,7 +27,7 @@ from metro.presentation import (
     station_name_fa,
 )
 from metro.routing import fewest_stations, fewest_transfers
-from metro.visualization import export_route_svg
+from metro.visualization import export_route_html
 
 
 def _configure_terminal_encoding():
@@ -111,7 +111,7 @@ def _create_argument_parser():
     parser.add_argument(
         "--map",
         action="store_true",
-        help="export route as route.svg",
+        help="export route as a self-contained route.html page",
     )
 
     return parser
@@ -308,12 +308,12 @@ def main():
     )
 
     if arguments.map:
-        filename = export_route_svg(
+        filename = export_route_html(
             graph,
             result["path"],
-            "route.svg",
+            "route.html",
         )
-        print("\nنقشه شماتیک مسیر ذخیره شد:", filename)
+        print("\nنقشه HTML مسیر ذخیره شد:", filename)
 
 
 if __name__ == "__main__":
