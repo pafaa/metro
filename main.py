@@ -28,6 +28,7 @@ from metro.presentation import (
 )
 from metro.routing import fewest_stations, fewest_transfers
 from metro.visualization import export_route_html
+from metro.web_frontend import export_route_report_html
 
 
 def _configure_terminal_encoding():
@@ -112,6 +113,11 @@ def _create_argument_parser():
         "--map",
         action="store_true",
         help="export route as a self-contained route.html page",
+    )
+    parser.add_argument(
+        "--html-report",
+        action="store_true",
+        help="generate a separate HTML/CSS route report without changing CLI output",
     )
 
     return parser
@@ -306,6 +312,19 @@ def main():
         station_name=station_name_fa,
         line_name=line_name_fa,
     )
+
+
+    if arguments.html_report:
+        export_route_report_html(
+            graph,
+            result,
+            arguments.origin,
+            arguments.destination,
+            arguments.mode,
+            station_name_fa,
+            line_name_fa,
+            "route_report.html",
+        )
 
     if arguments.map:
         filename = export_route_html(
