@@ -1,6 +1,6 @@
 """Network-wide analysis functions for the metro graph."""
 
-from .algorithms import bfs, find_cycles_undirected
+from .algorithms import bfs, dfs_reachable, find_cycles_undirected
 from .data_structures import CustomSet, LinearMap
 
 
@@ -67,33 +67,68 @@ def graph_center_and_diameter(graph):
     }
 
 
-def network_after_closure(graph, start, blocked_station):
-    """Report which stations remain reachable after closing one station."""
-    if blocked_station not in graph.adj:
-        raise ValueError(f"Unknown station: {blocked_station}")
+def network_after_closure(graph, start, blocked_stations):
+    """Analyze reachability and connected components after closing stations."""
+    if isinstance(blocked_stations, str):
+        blocked_stations = [blocked_stations]
+    else:
+        blocked_stations = list(blocked_stations)
 
-    if start == blocked_station:
-        raise ValueError("The start station cannot be the closed station.")
+    if not blocked_stations:
+        raise ValueError("At least one station must be closed.")
 
-    reachable, _ = bfs(
+    closed_stations = CustomSet()
+
+    for station in blocked_stations:
+        if station not in graph.adj:
+            raise ValueError(f"Unknown station: {station}")
+        closed_stations.add(station)
+
+    if start not in graph.adj:
+        raise ValueError(f"Unknown starting station: {start}")
+
+    if start in closed_stations:
+        raise ValueError("The start station cannot be closed.")
+
+    reachable_stations = dfs_reachable(
         graph.adj,
         start,
-        blocked={blocked_station},
+        blocked=closed_stations,
     )
-    reachable_stations = CustomSet(reachable.keys())
-    unreachable_stations = CustomSet()
 
+    unreachable_stations = CustomSet()
     for station in graph.adj:
-        if station == blocked_station:
+        if station in closed_stations:
             continue
 
         if station not in reachable_stations:
             unreachable_stations.add(station)
 
+    unseen_stations = CustomSet()
+    for station in graph.adj:
+        if station not in closed_stations:
+            unseen_stations.add(station)
+
+    components = []
+
+    while not unseen_stations.is_empty():
+        component_start = next(iter(unseen_stations))
+        component = dfs_reachable(
+            graph.adj,
+            component_start,
+            blocked=closed_stations,
+        )
+        components.append(sorted(component))
+
+        for station in component:
+            unseen_stations.discard(station)
+
     return {
         "reachable": reachable_stations,
         "unreachable": unreachable_stations,
-        "blocked": blocked_station,
+        "blocked": closed_stations,
+        "components": components,
+        "component_count": len(components),
     }
 
 
