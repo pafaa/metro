@@ -8,7 +8,11 @@ from metro.algorithms import (
     stations_within_k,
 )
 from metro.routing import fewest_stations, fewest_transfers
-from metro.analysis import graph_center_and_diameter, network_after_closure
+from metro.analysis import (
+    graph_center_and_diameter,
+    network_after_closure,
+    find_interchange_stations,
+)
 from metro.presentation import station_name_fa, line_name_fa
 
 
@@ -186,6 +190,30 @@ class MetroProjectTests(unittest.TestCase):
     def test_closure_rejects_closed_origin(self):
         with self.assertRaises(ValueError):
             network_after_closure(self.g, "A", ["A"])
+
+    def test_find_interchange_stations(self):
+        interchanges = find_interchange_stations(self.g)
+        self.assertEqual(
+            interchanges.keys(),
+            ["C", "E"],
+        )
+        self.assertEqual(interchanges.get("C").to_list(), ["Red", "Blue"])
+        self.assertEqual(interchanges.get("E").to_list(), ["Blue", "Green"])
+
+    def test_no_interchange_stations(self):
+        graph = MetroGraph()
+        graph.from_lines({
+            "Red": ["A", "B"],
+            "Blue": ["C", "D"],
+        })
+        self.assertEqual(len(find_interchange_stations(graph)), 0)
+
+    def test_station_repeated_twice_on_same_line_is_not_interchange(self):
+        graph = MetroGraph()
+        graph.from_lines({
+            "Red": ["A", "B", "A"],
+        })
+        self.assertEqual(len(find_interchange_stations(graph)), 0)
 
     def test_persian_labels(self):
         self.assertEqual(station_name_fa("Tajrish"), "تجریش")
