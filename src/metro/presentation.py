@@ -221,3 +221,21 @@ def print_closure_report_fa(result, origin, station_name):
     ]
     print("\nغیرقابل دسترسی از مبدأ:")
     print("  " + ("، ".join(translated_unreachable) or "هیچ‌کدام"))
+
+
+
+def print_interchange_stations_fa(interchanges, station_name, line_name):
+    """Print each interchange station with all of its metro lines."""
+    print("فهرست ایستگاه‌های تعویض خط")
+
+    if len(interchanges) == 0:
+        print("هیچ ایستگاه تعویض خطی پیدا نشد.")
+        return
+
+    for station, lines in interchanges.items():
+        translated_lines = [
+            line_name(line) for line in lines
+        ]
+        print(f"  {station_name(station)}: " + "، ".join(translated_lines))
+
+    print("تعداد ایستگاه‌های تعویض خط:", len(interchanges))
