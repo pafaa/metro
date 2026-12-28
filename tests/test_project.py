@@ -81,15 +81,23 @@ class MetroProjectTests(unittest.TestCase):
     def test_dfs_reachable(self):
         self.assertEqual(dfs_reachable(self.g.adj, "A"), set("ABCDEF"))
 
-    def test_limited_simple_paths(self):
-        paths = all_simple_paths_limited(self.g.adj, "A", "E", 4)
+    def test_limited_simple_paths_by_station_count(self):
+        paths = all_simple_paths_limited(self.g.adj, "A", "E", 5)
         self.assertTrue(paths)
-        self.assertTrue(all(len(p) - 1 <= 4 for p in paths))
-        self.assertTrue(all(len(p) == len(set(p)) for p in paths))
+        self.assertTrue(all(len(path) <= 5 for path in paths))
+        self.assertTrue(all(len(path) == len(set(path)) for path in paths))
 
-    def test_limited_paths_respects_bound(self):
-        self.assertEqual(all_simple_paths_limited(self.g.adj, "A", "F", 3), [])
-        self.assertTrue(all_simple_paths_limited(self.g.adj, "A", "F", 5))
+    def test_limited_paths_respects_station_bound(self):
+        self.assertEqual(all_simple_paths_limited(self.g.adj, "A", "F", 5), [])
+        self.assertTrue(all_simple_paths_limited(self.g.adj, "A", "F", 6))
+
+    def test_limited_paths_one_station_limit(self):
+        self.assertEqual(all_simple_paths_limited(self.g.adj, "A", "A", 1), [["A"]])
+        self.assertEqual(all_simple_paths_limited(self.g.adj, "A", "B", 1), [])
+
+    def test_limited_paths_zero_or_negative_station_limit(self):
+        self.assertEqual(all_simple_paths_limited(self.g.adj, "A", "A", 0), [])
+        self.assertEqual(all_simple_paths_limited(self.g.adj, "A", "F", -1), [])
 
     def test_stations_within_k_grouped_by_distance(self):
         groups = stations_within_k(self.g.adj, "A", 2)
